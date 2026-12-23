@@ -1,0 +1,44 @@
+# Host-side tests: compiles the portable modules in src/ with the PC's gcc
+# and runs them. No Arduino or TinkerCAD needed.
+#
+#   make            build and run all tests (with AddressSanitizer + UBSan)
+#   make NOSAN=1    build without sanitizers (e.g. on Windows/MinGW)
+#   make clean
+
+SRC     := ../src
+CC      ?= gcc
+CFLAGS  := -std=c99 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion \
+           -Wno-sign-conversion -O1 -g -I$(SRC) -I.
+# Match the Arduino: float maths only, no math errno, no fused multiply-add
+CFLAGS  += -fno-math-errno -ffp-contract=off
+ifndef NOSAN
+CFLAGS  += -fsanitize=address,undefined -fno-sanitize-recover=all
+endif
+LDLIBS  := -lm
+
+CORE_EVAL  := $(SRC)/eval.c
+CORE_FMT   := $(SRC)/fmt.c
+CORE_PROTO := $(SRC)/proto.c
+CORE_NODE  := $(SRC)/node.c $(CORE_PROTO) $(CORE_EVAL)
+
+TESTS := test_eval test_fmt test_proto test_link test_misc
+
+all: $(TESTS)
+	@set -e; for t in $(TESTS); do ./$$t; done
+	@echo "All host tests passed."
+
+test_eval:  test_eval.c  $(CORE_EVAL)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_fmt:   test_fmt.c   $(CORE_FMT)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_proto: test_proto.c $(CORE_PROTO)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_link:  test_link.c  $(CORE_NODE)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_misc:  test_misc.c  $(SRC)/console.c
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
+clean:
+	rm -f $(TESTS) *.exe
+
+.PHONY: all clean
