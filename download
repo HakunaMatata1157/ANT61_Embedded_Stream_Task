@@ -1,0 +1,25 @@
+# host test binaries
+tests/test_eval
+tests/test_fmt
+tests/test_proto
+tests/test_link
+tests/test_misc
+tests/*.exe
+
+# simulation build output (transcript.txt is kept: it is evidence)
+sim/build/
+
+# Arduino IDE / arduino-cli build output
+arduino/**/build/
+*.o
+*.elf
+*.hex
+
+# tools output
+hil_results.csv
+__pycache__/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/

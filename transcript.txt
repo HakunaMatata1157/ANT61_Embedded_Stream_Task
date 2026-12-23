@@ -1,0 +1,178 @@
+[A] ANT61 two-board calculator v2.0.0-arduino  (link: SoftwareSerial pins 2/3 @ 9600)
+[B] ANT61 two-board calculator v2.0.0-arduino  (link: SoftwareSerial pins 2/3 @ 9600)
+[A] Type an expression and press Send/Enter: the OTHER board evaluates it.
+[B] Type an expression and press Send/Enter: the OTHER board evaluates it.
+[A]   operators + - * / ^   brackets ( )   functions sqrt() abs()
+[B]   operators + - * / ^   brackets ( )   functions sqrt() abs()
+[A]   :local <expr>  evaluate here    :ping  link check
+[B]   :local <expr>  evaluate here    :ping  link check
+[A]   :selftest      test vectors     :stats counters
+[B]   :selftest      test vectors     :stats counters
+[A]   button (pin 4) sends -sqrt(2+4.25*8)
+[B]   button (pin 4) sends -sqrt(2+4.25*8)
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: -sqrt(2+4.25*8)   (no line ending)
+[A] -sqrt(2+4.25*8)
+[B] [peer asked] -sqrt(2+4.25*8)  = -6.0
+[A] = -6.0   [seq 0, 1 attempt, 36 ms]
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: (1+2)*3
+[A] (1+2)*3
+[B] [peer asked] (1+2)*3  = 9.0
+[A] = 9.0   [seq 1, 1 attempt, 28 ms]
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: 1/(3-3)
+[A] 1/(3-3)
+[A] error: division by zero at position 2
+[B] [peer asked] 1/(3-3)  -> error: division by zero
+[A]   1/(3-3)
+[A]    ^
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: sqrt(-1)
+[A] sqrt(-1)
+[A] error: math domain error at position 1
+[B] [peer asked] sqrt(-1)  -> error: math domain error
+[A]   sqrt(-1)
+[A]   ^
+[A] > 
+[B] > 
+
+----- typed into B's Serial Monitor: 2*21
+[B] 2*21
+[A] [peer asked] 2*21  = 42.0
+[B] = 42.0   [seq 0, 1 attempt, 25 ms]
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: (((((((((((((((1)))))))))))))))
+[A] (((((((((((((((1)))))))))))))))
+[A] = 1.0   [seq 4, 1 attempt, 53 ms]
+[B] [peer asked] (((((((((((((((1)))))))))))))))  = 1.0
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: ((((((((((((((((1))))))))))))))))
+[A] ((((((((((((((((1))))))))))))))))
+[B] [peer asked] ((((((((((((((((1))))))))))))))))  -> error: expression nested too deeply
+[A] error: expression nested too deeply at position 17
+[A]   ((((((((((((((((1))))))))))))))))
+[A]                   ^
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: ----------------------------------------1
+[A] ----------------------------------------1
+[B] [peer asked] ----------------------------------------1  -> error: expression nested too deeply
+[A] error: expression nested too deeply at position 17
+[A]   ----------------------------------------1
+[A]                   ^
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(65536^2)))))))
+[A] sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(65536^2)))))))
+[A] = 1.18921   [seq 7, 1 attempt, 88 ms]
+[B] [peer asked] sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(65536^2)))))))  = 1.18921
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: :ping
+[A] :ping
+[A] pong (14 ms, 1 attempt)
+[A] > 
+
+----- typed into A's Serial Monitor: :selftest
+[A] :selftest
+[A] [1] -sqrt(2+4.25*8)  = -6.0  PASS
+[B] [peer asked] -sqrt(2+4.25*8)  = -6.0
+[B] > 
+[A] [2] 1+2*3  = 7.0  PASS
+[B] [peer asked] 1+2*3  = 7.0
+[B] > 
+[A] [3] (1+2)*3  = 9.0  PASS
+[B] [peer asked] (1+2)*3  = 9.0
+[A] [4] 10-4-3  = 3.0  PASS
+[B] > 
+[A] [5] 7/2  = 3.5  PASS
+[B] [peer asked] 10-4-3  = 3.0
+[B] > 
+[B] [peer asked] 7/2  = 3.5
+[A] [6] sqrt(2)  = 1.41421  PASS
+[B] > 
+[A] [7] -2^2  = -4.0  PASS
+[B] [peer asked] sqrt(2)  = 1.41421
+[B] > 
+[A] [8] 2^3^2  = 512.0  PASS
+[B] [peer asked] -2^2  = -4.0
+[B] > 
+[A] [9] abs(-3)  = 3.0  PASS
+[B] [peer asked] 2^3^2  = 512.0
+[B] > 
+[A] [10] 1e3/8  = 125.0  PASS
+[B] [peer asked] abs(-3)  = 3.0
+[B] > 
+[A] [11] ((((1+1))))  = 2.0  PASS
+[B] [peer asked] 1e3/8  = 125.0
+[B] > 
+[A] [12] 3*-2  = -6.0  PASS
+[B] [peer asked] ((((1+1))))  = 2.0
+[B] > 
+[B] [peer asked] 3*-2  = -6.0
+[B] > 
+[A] [13] 1/0  (division by zero)  PASS
+[B] [peer asked] 1/0  -> error: division by zero
+[B] > 
+[A] [14] sqrt(-1)  (math domain error)  PASS
+[B] [peer asked] sqrt(-1)  -> error: math domain error
+[B] > 
+[A] [15] (1+2  (mismatched bracket)  PASS
+[B] [peer asked] (1+2  -> error: mismatched bracket
+[B] > 
+[A] [16] 1+  (syntax error)  PASS
+[B] [peer asked] 1+  -> error: syntax error
+[B] > 
+[A] [17] 2$  (invalid character)  PASS
+[B] [peer asked] 2$  -> error: invalid character
+[B] > 
+[A] [18] foo(1)  (unknown function)  PASS
+[B] [peer asked] foo(1)  -> error: unknown function
+[B] > 
+[A] [19] 1e39  (result out of range)  PASS
+[B] [peer asked] 1e39  -> error: result out of range
+[A] selftest: 19 passed, 0 failed -> PASS
+[A] > 
+[B] > 
+
+----- typed into A's Serial Monitor: :stats
+[A] :stats
+[A] frames rx 29  tx 29
+[A] errors crc 0  len 0  partial 0
+[A] requester ok 28  failed 0  retransmits 0  naks rx 0  stale 0
+[A] responder served 1  duplicates 0  naks tx 0
+[A] link rx overflow 0
+[A] > 
+
+----- typed into A's Serial Monitor: 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
+[A] 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
+[A] error: expression longer than 60 characters
+[A] > 
+
+----- typed into A's Serial Monitor: 5*5
+[A] 5*5
+[A] error: no reply after 4 attempts (2000 ms). Check pin 3 -> pin 2, pin 2 <- pin 3 and GND.
+[A] > 
+
+----- typed into A's Serial Monitor: 5*5
+[A] 5*5
+[B] [peer asked] 5*5  = 25.0
+[A] = 25.0   [seq 29, 1 attempt, 24 ms]
+[A] > 
+[B] > 
