@@ -1,0 +1,6 @@
+build/
+node_modules/
+ArduinoCore-avr
+.DS_Store
+.settings/
+Debug/
